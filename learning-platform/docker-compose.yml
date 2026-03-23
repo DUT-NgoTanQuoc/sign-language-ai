@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  # Backend Server
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - MODEL_PATH=/app/models/hybrid_model_30tu.keras
+    volumes:
+      - ./server:/app
+      - ../backend/app/models:/app/models:ro
+    command: python app.py
+    restart: unless-stopped
+    networks:
+      - learning-platform
+
+  # Frontend (served by Flask)
+  # No need separate container since Flask serves static files
+
+networks:
+  learning-platform:
+    driver: bridge
